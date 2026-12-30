@@ -23,6 +23,8 @@ if settings.DATABASE_URL.startswith("sqlite"):
 elif "asyncpg" in settings.DATABASE_URL:
     # Disable prepared statement cache for Supabase PgBouncer transaction pooler compatibility
     connect_args = {"statement_cache_size": 0}
+    if "supabase.co" in settings.DATABASE_URL or "supabase.com" in settings.DATABASE_URL:
+        connect_args["ssl"] = "require"
     engine_kwargs["pool_size"] = 5
     engine_kwargs["max_overflow"] = 10
 

@@ -78,9 +78,20 @@ class Settings(BaseSettings):
             return v
         url = v.strip()
         if url.startswith("postgres://"):
-            return url.replace("postgres://", "postgresql+asyncpg://", 1)
-        if url.startswith("postgresql://") and "+asyncpg" not in url:
-            return url.replace("postgresql://", "postgresql+asyncpg://", 1)
+            url = url.replace("postgres://", "postgresql+asyncpg://", 1)
+        elif url.startswith("postgresql://") and "+asyncpg" not in url:
+            url = url.replace("postgresql://", "postgresql+asyncpg://", 1)
+        # asyncpg does not accept libpq query params like sslmode=require
+        if "asyncpg" in url and "sslmode=" in url:
+            from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
+            parts = urlsplit(url)
+            filtered = [
+                (k, val)
+                for k, val in parse_qsl(parts.query, keep_blank_values=True)
+                if k.lower() != "sslmode"
+            ]
+            url = urlunsplit(parts._replace(query=urlencode(filtered)))
         return url
 
     @field_validator("CORS_ORIGINS", mode="before")
