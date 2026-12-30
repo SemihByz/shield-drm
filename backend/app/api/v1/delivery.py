@@ -16,6 +16,7 @@ from app.services.license_service import (
     get_license_with_relations,
 )
 from app.services.pdf_watermark import apply_dynamic_watermark
+from app.services.storage_service import has_product_pdf, read_product_pdf_bytes
 
 router = APIRouter(prefix="/delivery", tags=["Customer Delivery Portal"])
 
@@ -51,7 +52,7 @@ async def get_delivery_info(
 ) -> DeliveryInfoResponse:
     license_obj = await _resolve_delivery_license(db, token)
     product = license_obj.product
-    has_pdf = bool(product.file_path and Path(product.file_path).is_file())
+    has_pdf = has_product_pdf(product.file_path)
 
     return DeliveryInfoResponse(
         product_id=product.id,
@@ -85,7 +86,8 @@ async def download_via_delivery_token(
     license_obj = await _resolve_delivery_license(db, token)
     product = license_obj.product
 
-    if not product.file_path or not Path(product.file_path).is_file():
+    source_bytes = await read_product_pdf_bytes(product.file_path)
+    if not source_bytes:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Bu ürün için henüz PDF dosyası yüklenmemiş.",
@@ -96,7 +98,7 @@ async def download_via_delivery_token(
 
     pdf_stream, forensic_hash = await asyncio.to_thread(
         apply_dynamic_watermark,
-        source_path=product.file_path,
+        source_bytes=source_bytes,
         customer_name=license_obj.customer_name,
         customer_email=license_obj.customer_email,
         license_key=license_obj.license_key,

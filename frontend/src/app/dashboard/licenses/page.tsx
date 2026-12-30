@@ -5,6 +5,8 @@ import {
   Ban,
   Check,
   Copy,
+  ExternalLink,
+  Info,
   KeyRound,
   Laptop,
   Link2,
@@ -15,51 +17,55 @@ import {
   Trash2,
 } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
+import { useI18n } from "@/lib/i18n";
 import type { License, Product } from "@/types";
 
 function EmailStatusBadge({
   status,
   error,
+  lang,
 }: {
   status: string;
   error: string | null;
+  lang: "tr" | "en";
 }) {
   if (status === "sent") {
     return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-400">
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#E6F5EC] text-[#0F3D2E]">
         <Mail className="w-3 h-3" />
-        Gönderildi
+        {lang === "tr" ? "E-posta Gönderildi" : "Email Sent"}
       </span>
     );
   }
   if (status === "pending") {
     return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/15 text-amber-300">
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-800">
         <Mail className="w-3 h-3" />
-        Gönderiliyor
+        {lang === "tr" ? "Gönderiliyor" : "Sending"}
       </span>
     );
   }
   if (status === "failed") {
     return (
       <span
-        title={error || "SMTP gönderim hatası"}
-        className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-rose-500/15 text-rose-300 cursor-help border border-rose-500/30"
+        title={error || "Email error"}
+        className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-rose-50 text-rose-700 cursor-help border border-rose-200"
       >
         <Mail className="w-3 h-3" />
-        Hata
+        {lang === "tr" ? "E-posta Gönderilemedi" : "Email Failed"}
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-800 text-slate-400">
+    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#F1F5F2] text-[#5B7468]">
       <Mail className="w-3 h-3" />
-      Atlandı
+      {lang === "tr" ? "Yalnızca Bağlantı" : "Link Only"}
     </span>
   );
 }
 
 export default function LicensesPage() {
+  const { lang } = useI18n();
   const [products, setProducts] = useState<Product[]>([]);
   const [licenses, setLicenses] = useState<License[]>([]);
   const [loading, setLoading] = useState(true);
@@ -73,14 +79,15 @@ export default function LicensesPage() {
   const [customerName, setCustomerName] = useState("");
   const [customerEmail, setCustomerEmail] = useState("");
   const [expiresAt, setExpiresAt] = useState("");
-  const [sendEmail, setSendEmail] = useState(true);
+  const [sendEmail, setSendEmail] = useState(false);
   const [attachPdf, setAttachPdf] = useState(false);
 
   const [filterProductId, setFilterProductId] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
 
   async function loadData(activeFilter?: string) {
-    const productFilter = activeFilter !== undefined ? activeFilter : filterProductId;
+    const productFilter =
+      activeFilter !== undefined ? activeFilter : filterProductId;
     try {
       const [prods, lics] = await Promise.all([
         api.listProducts(),
@@ -121,12 +128,16 @@ export default function LicensesPage() {
       setExpiresAt("");
       await loadData();
       if (sendEmail) {
-        setTimeout(() => {
-          loadData();
-        }, 2500);
+        setTimeout(() => loadData(), 2500);
       }
     } catch (err) {
-      setError(err instanceof ApiError ? err.detail : "Lisans üretilemedi.");
+      setError(
+        err instanceof ApiError
+          ? err.detail
+          : lang === "tr"
+          ? "Erişim oluşturulamadı."
+          : "Could not issue access."
+      );
     } finally {
       setSubmitting(false);
     }
@@ -139,20 +150,24 @@ export default function LicensesPage() {
       await api.resendLicenseEmail(licenseId, attachPdf);
       await loadData();
     } catch (err) {
-      setError(err instanceof ApiError ? err.detail : "E-posta gönderilemedi.");
+      setError(
+        err instanceof ApiError
+          ? err.detail
+          : lang === "tr"
+          ? "E-posta gönderilemedi."
+          : "Email could not be sent."
+      );
     } finally {
       setResendingId(null);
     }
   }
 
   async function handleRevoke(licenseId: string) {
-    if (
-      !confirm(
-        "Bu lisansı iptal (Revoke) etmek istiyor musunuz? İptal edilen lisansla aktivasyon ve PDF indirme anında engellenir."
-      )
-    ) {
-      return;
-    }
+    const msg =
+      lang === "tr"
+        ? "Bu müşterinin erişimini kapatmak (iptal etmek) istiyor musunuz? Yeni PDF indirme ve cihaz aktivasyonu anında engellenir."
+        : "Revoke this customer's access? Future PDF downloads and activations will be blocked immediately.";
+    if (!confirm(msg)) return;
     await api.revokeLicense(licenseId);
     await loadData();
   }
@@ -187,50 +202,65 @@ export default function LicensesPage() {
     : licenses;
 
   return (
-    <div className="max-w-6xl mx-auto space-y-8">
+    <div className="max-w-5xl mx-auto space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-white">
-          Lisanslar & Aktif Cihazlar
+        <h1 className="text-2xl font-semibold text-[#0F3D2E] tracking-tight">
+          {lang === "tr" ? "Müşteriler & Erişim Yönetimi" : "Customers & Access"}
         </h1>
-        <p className="text-sm text-slate-400 mt-1">
-          Müşterileriniz için HMAC-SHA256 imzalı lisans anahtarı üretin, SMTP
-          teslimat durumunu takip edin veya tek tıkla iptal (Revoke) edin.
+        <p className="text-sm text-[#546F62] mt-1">
+          {lang === "tr"
+            ? "Müşterilerinize kişiye özel teslimat bağlantısı oluşturun, bağlı cihazlarını izleyin ve gerekirse tek tıkla erişimi kapatın."
+            : "Issue personalized delivery links, monitor connected devices, and revoke access in one click."}
         </p>
       </div>
 
-      {/* Issue License Form */}
+      {/* Helpful Tip */}
+      <div className="rounded-2xl border border-[#DCE8E0] bg-[#F5FAF7] p-4 flex items-start gap-3 text-xs text-[#2F5243]">
+        <Info className="w-4 h-4 text-[#0F3D2E] shrink-0 mt-0.5" />
+        <p className="leading-relaxed">
+          {lang === "tr"
+            ? "Her erişim için otomatik olarak güvenli bir teslimat bağlantısı üretilir. İsterseniz bağlantıyı kopyalayıp doğrudan gönderin, isterseniz e-posta kutucuğunu işaretleyerek otomatik mail attırın."
+            : "Every access generates a secure one-click delivery link. Copy and share it directly or enable automatic email delivery."}
+        </p>
+      </div>
+
+      {/* Issue New Access Form */}
       <form
         onSubmit={handleCreateLicense}
-        className="p-6 rounded-2xl bg-[#0f1629] border border-slate-800 space-y-4"
+        className="p-6 rounded-2xl bg-white border border-[#E2ECE5] space-y-4 shadow-sm"
       >
-        <h2 className="font-semibold text-white flex items-center gap-2">
-          <KeyRound className="w-4 h-4 text-emerald-400" />
-          Müşteri Adına Lisans Üret
+        <h2 className="font-semibold text-[#0F3D2E] flex items-center gap-2 text-base">
+          <KeyRound className="w-4 h-4 text-[#1E7A56]" />
+          {lang === "tr" ? "Yeni Müşteri Erişimi Oluştur" : "Grant New Customer Access"}
         </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
-            <label className="block text-xs text-slate-400 mb-1">Ürün Seç</label>
+            <label className="block text-xs font-medium text-[#466155] mb-1">
+              {lang === "tr" ? "Ürün Seçin" : "Select Product"}
+            </label>
             <select
               required
               value={productId}
               onChange={(e) => setProductId(e.target.value)}
-              className="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500"
+              className="w-full h-[38px] px-3 py-2 rounded-xl bg-white border border-[#CEDCD2] text-sm text-[#132A20] truncate focus:outline-none focus:border-[#0F3D2E]"
             >
               {products.length === 0 && (
-                <option value="">Önce ürün eklemelisiniz</option>
+                <option value="">
+                  {lang === "tr" ? "Önce ürün eklemelisiniz" : "Create a product first"}
+                </option>
               )}
               {products.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.name} (Max {p.max_devices} cihaz)
+                  {p.name} (Max {p.max_devices})
                 </option>
               ))}
             </select>
           </div>
 
           <div>
-            <label className="block text-xs text-slate-400 mb-1">
-              Müşteri Adı Soyadı
+            <label className="block text-xs font-medium text-[#466155] mb-1">
+              {lang === "tr" ? "Müşteri Adı Soyadı" : "Customer Name"}
             </label>
             <input
               type="text"
@@ -238,14 +268,14 @@ export default function LicensesPage() {
               minLength={2}
               value={customerName}
               onChange={(e) => setCustomerName(e.target.value)}
-              placeholder="Örn: Zeynep Kaya"
-              className="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500"
+              placeholder={lang === "tr" ? "Örn: Zeynep Kaya" : "e.g. Jane Doe"}
+              className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#CEDCD2] text-sm text-[#132A20] focus:outline-none focus:border-[#0F3D2E]"
             />
           </div>
 
           <div>
-            <label className="block text-xs text-slate-400 mb-1">
-              Müşteri E-postası
+            <label className="block text-xs font-medium text-[#466155] mb-1">
+              {lang === "tr" ? "Müşteri E-postası" : "Customer Email"}
             </label>
             <input
               type="email"
@@ -253,38 +283,41 @@ export default function LicensesPage() {
               value={customerEmail}
               onChange={(e) => setCustomerEmail(e.target.value)}
               placeholder="zeynep@ornek.com"
-              className="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500"
+              className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#CEDCD2] text-sm text-[#132A20] focus:outline-none focus:border-[#0F3D2E]"
             />
           </div>
 
           <div>
-            <label className="block text-xs text-slate-400 mb-1">
-              Son Kullanma Tarihi (Opsiyonel)
+            <label className="block text-xs font-medium text-[#466155] mb-1">
+              {lang === "tr" ? "Bitiş Tarihi (Opsiyonel)" : "Expiry Date (Optional)"}
             </label>
             <input
               type="datetime-local"
               value={expiresAt}
               onChange={(e) => setExpiresAt(e.target.value)}
-              className="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500 [color-scheme:dark]"
+              className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#CEDCD2] text-sm text-[#132A20] focus:outline-none focus:border-[#0F3D2E]"
             />
           </div>
         </div>
 
-        {/* Email Delivery Options */}
-        <div className="flex flex-wrap gap-6 pt-1 text-xs text-slate-300">
+        <div className="flex flex-wrap gap-6 pt-1 text-xs text-[#425D51]">
           <label className="inline-flex items-center gap-2 cursor-pointer select-none">
             <input
               type="checkbox"
               checked={sendEmail}
               onChange={(e) => setSendEmail(e.target.checked)}
-              className="rounded border-slate-700 bg-slate-900 text-emerald-500 focus:ring-emerald-500"
+              className="rounded border-[#BDD0C3] text-[#0F3D2E] focus:ring-[#0F3D2E]"
             />
-            <span>Müşteriye e-posta ile otomatik gönder</span>
+            <span>
+              {lang === "tr"
+                ? "Müşteriye e-posta ile otomatik gönder"
+                : "Automatically email the delivery link"}
+            </span>
           </label>
 
           <label
             className={`inline-flex items-center gap-2 select-none ${
-              sendEmail ? "cursor-pointer" : "opacity-40 cursor-not-allowed"
+              sendEmail ? "cursor-pointer" : "opacity-45 cursor-not-allowed"
             }`}
           >
             <input
@@ -292,14 +325,18 @@ export default function LicensesPage() {
               disabled={!sendEmail}
               checked={attachPdf}
               onChange={(e) => setAttachPdf(e.target.checked)}
-              className="rounded border-slate-700 bg-slate-900 text-emerald-500 focus:ring-emerald-500"
+              className="rounded border-[#BDD0C3] text-[#0F3D2E] focus:ring-[#0F3D2E]"
             />
-            <span>Filigranlı PDF&apos;i e-postaya ek (attachment) olarak koy</span>
+            <span>
+              {lang === "tr"
+                ? "Filigranlı PDF'i e-postaya ek olarak koy"
+                : "Attach watermarked PDF to email"}
+            </span>
           </label>
         </div>
 
         {error && (
-          <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">
+          <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs">
             {error}
           </div>
         )}
@@ -307,60 +344,78 @@ export default function LicensesPage() {
         <button
           type="submit"
           disabled={submitting || products.length === 0}
-          className="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 font-semibold text-sm inline-flex items-center gap-2 transition-colors"
+          className="px-5 py-2.5 rounded-xl bg-[#0F3D2E] hover:bg-[#16523E] disabled:opacity-50 text-white font-semibold text-sm inline-flex items-center gap-2 transition-colors"
         >
           {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
-          Kriptografik Lisans Üret
+          {lang === "tr"
+            ? "Erişim & Teslimat Bağlantısı Oluştur"
+            : "Create Access & Delivery Link"}
         </button>
       </form>
 
-      {/* License List */}
+      {/* Filter & List */}
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-semibold text-white">
-            Üretilen Lisanslar ({filteredLicenses.length})
+          <h2 className="font-semibold text-[#0F3D2E]">
+            {lang === "tr" ? "Müşteri Erişimleri" : "Issued Accesses"} (
+            {filteredLicenses.length})
           </h2>
-          <div className="flex flex-wrap items-center gap-2.5">
+
+          <div className="flex flex-wrap items-center gap-2">
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-3.5 h-3.5 text-[#6D8579] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Anahtar, ad veya e-posta ara..."
-                className="pl-8 pr-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-500"
+                placeholder={
+                  lang === "tr"
+                    ? "Müşteri, e-posta veya kod ara..."
+                    : "Search buyer, email, or code..."
+                }
+                className="w-56 pl-8 pr-3 py-1.5 rounded-xl bg-white border border-[#CEDCD2] text-xs text-[#132A20] focus:outline-none focus:border-[#0F3D2E]"
               />
             </div>
+
             <select
               value={filterProductId}
               onChange={(e) => setFilterProductId(e.target.value)}
-              className="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-200 focus:outline-none focus:border-emerald-500"
+              className="px-3 py-1.5 rounded-xl bg-white border border-[#CEDCD2] text-xs text-[#132A20] focus:outline-none focus:border-[#0F3D2E]"
             >
-              <option value="">Tüm Ürünler</option>
+              <option value="">
+                {lang === "tr" ? "Tüm Ürünler" : "All Products"}
+              </option>
               {products.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
                 </option>
               ))}
             </select>
+
             <button
               type="button"
               onClick={() => loadData()}
-              className="text-xs text-slate-400 hover:text-white inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-800"
+              className="text-xs text-[#455E53] hover:text-[#0F3D2E] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#CEDCD2]"
             >
               <RefreshCw className="w-3.5 h-3.5" />
-              Yenile
+              {lang === "tr" ? "Yenile" : "Refresh"}
             </button>
           </div>
         </div>
 
         {loading ? (
-          <p className="text-sm text-slate-400">Yükleniyor...</p>
+          <p className="text-sm text-[#5B7468]">
+            {lang === "tr" ? "Yükleniyor..." : "Loading..."}
+          </p>
         ) : filteredLicenses.length === 0 ? (
-          <div className="p-8 rounded-2xl bg-[#0f1629] border border-slate-800 text-center text-sm text-slate-500">
+          <div className="p-10 rounded-2xl bg-[#FAFDFB] border border-[#E2ECE5] text-center text-sm text-[#61786C]">
             {licenses.length === 0
-              ? "Henüz lisans üretilmedi."
-              : "Arama kriterine uygun lisans bulunamadı."}
+              ? lang === "tr"
+                ? "Henüz müşteri erişimi oluşturulmadı."
+                : "No buyer accesses issued yet."
+              : lang === "tr"
+              ? "Arama kriterine uygun kayıt bulunamadı."
+              : "No matching accesses found."}
           </div>
         ) : (
           <div className="space-y-4">
@@ -369,115 +424,150 @@ export default function LicensesPage() {
               return (
                 <div
                   key={lic.id}
-                  className="p-6 rounded-2xl bg-[#0f1629] border border-slate-800 space-y-4"
+                  className="p-6 rounded-2xl bg-white border border-[#E2ECE5] space-y-4"
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-4">
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2.5">
-                        <span className="font-mono text-base font-semibold text-emerald-400">
-                          {lic.license_key}
+                  <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div className="space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-semibold text-base text-[#0F3D2E]">
+                          {lic.customer_name}
                         </span>
-                        <button
-                          type="button"
-                          onClick={() => copyKey(lic.license_key)}
-                          className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
-                          title="Lisans Anahtarını Kopyala"
-                        >
-                          {copiedKey === lic.license_key ? (
-                            <Check className="w-3.5 h-3.5 text-emerald-400" />
-                          ) : (
-                            <Copy className="w-3.5 h-3.5" />
-                          )}
-                        </button>
+                        <span className="text-xs text-[#5B7468]">
+                          ({lic.customer_email})
+                        </span>
                         <span
-                          className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                          className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
                             lic.status === "active"
-                              ? "bg-emerald-500/15 text-emerald-400"
+                              ? "bg-[#E6F5EC] text-[#0F3D2E]"
                               : lic.status === "expired"
-                              ? "bg-amber-500/15 text-amber-300"
-                              : "bg-rose-500/15 text-rose-400"
+                              ? "bg-amber-50 text-amber-800"
+                              : "bg-rose-50 text-rose-700"
                           }`}
                         >
-                          {lic.status.toUpperCase()}
+                          {lic.status === "active"
+                            ? lang === "tr"
+                              ? "AKTİF"
+                              : "ACTIVE"
+                            : lic.status === "expired"
+                            ? lang === "tr"
+                              ? "SÜRESİ DOLDU"
+                              : "EXPIRED"
+                            : lang === "tr"
+                            ? "İPTAL EDİLDİ"
+                            : "REVOKED"}
                         </span>
                         <EmailStatusBadge
                           status={lic.email_status}
                           error={lic.email_error}
+                          lang={lang}
                         />
                       </div>
 
-                      <p className="text-sm text-slate-300">
-                        {lic.customer_name}{" "}
-                        <span className="text-slate-500">
-                          ({lic.customer_email})
-                        </span>{" "}
-                        • Ürün:{" "}
-                        <span className="text-sky-400">
-                          {product?.name || lic.product_id}
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-[#546F62]">
+                        <span>
+                          {lang === "tr" ? "Ürün:" : "Product:"}{" "}
+                          <strong className="text-[#132A20]">
+                            {product?.name || lic.product_id}
+                          </strong>
                         </span>
+                        <span>·</span>
+                        <code className="font-mono font-semibold text-[#1E7A56] bg-[#F2F8F4] px-2 py-0.5 rounded">
+                          {lic.license_key}
+                        </code>
+                        <button
+                          type="button"
+                          onClick={() => copyKey(lic.license_key)}
+                          className="p-1 rounded hover:bg-[#EEF5F0] text-[#466155]"
+                          title={lang === "tr" ? "Kodu Kopyala" : "Copy Code"}
+                        >
+                          {copiedKey === lic.license_key ? (
+                            <Check className="w-3.5 h-3.5 text-[#1E7A56]" />
+                          ) : (
+                            <Copy className="w-3.5 h-3.5" />
+                          )}
+                        </button>
                         {lic.expires_at && (
-                          <span className="text-slate-400">
-                            {" "}
-                            • Bitiş:{" "}
-                            {new Date(lic.expires_at).toLocaleString("tr-TR")}
+                          <span>
+                            · {lang === "tr" ? "Bitiş:" : "Expires:"}{" "}
+                            {new Date(lic.expires_at).toLocaleString(
+                              lang === "tr" ? "tr-TR" : "en-US"
+                            )}
                           </span>
                         )}
-                      </p>
+                      </div>
 
                       {lic.email_status === "failed" && lic.email_error && (
-                        <p className="text-xs text-rose-400">
-                          SMTP Hatası: {lic.email_error}
-                        </p>
+                        <p className="text-xs text-rose-700">{lic.email_error}</p>
                       )}
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="text-xs px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-300">
-                        Cihazlar:{" "}
-                        <strong>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs px-3 py-1.5 rounded-xl bg-[#F4F8F5] border border-[#E2ECE5] text-[#2F5243]">
+                        {lang === "tr" ? "Cihaz:" : "Devices:"}{" "}
+                        <strong className="text-[#0F3D2E]">
                           {lic.activations.length} / {product?.max_devices ?? "?"}
                         </strong>
                       </span>
 
                       {lic.delivery_url && (
-                        <button
-                          type="button"
-                          onClick={() => copyDeliveryLink(lic)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium transition-colors"
-                        >
-                          {copiedLinkId === lic.id ? (
-                            <Check className="w-3.5 h-3.5 text-emerald-400" />
-                          ) : (
-                            <Link2 className="w-3.5 h-3.5 text-sky-400" />
-                          )}
-                          {copiedLinkId === lic.id
-                            ? "Link Kopyalandı"
-                            : "Teslimat Linkini Kopyala"}
-                        </button>
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => copyDeliveryLink(lic)}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#CEDCD2] bg-white hover:bg-[#F4F7F5] text-[#0F3D2E] text-xs font-medium transition-colors"
+                          >
+                            {copiedLinkId === lic.id ? (
+                              <Check className="w-3.5 h-3.5 text-[#1E7A56]" />
+                            ) : (
+                              <Link2 className="w-3.5 h-3.5" />
+                            )}
+                            {copiedLinkId === lic.id
+                              ? lang === "tr"
+                                ? "Kopyalandı"
+                                : "Copied"
+                              : lang === "tr"
+                              ? "Linki Kopyala"
+                              : "Copy Link"}
+                          </button>
+
+                          <a
+                            href={lic.delivery_url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-[#CEDCD2] bg-white hover:bg-[#F4F7F5] text-[#0F3D2E] text-xs font-medium"
+                            title={
+                              lang === "tr"
+                                ? "Teslimat Ekranını Aç"
+                                : "Open Delivery Portal"
+                            }
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </a>
+                        </>
                       )}
 
                       <button
                         type="button"
                         disabled={resendingId === lic.id}
                         onClick={() => handleResendEmail(lic.id)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 text-xs font-medium transition-colors disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#EEF6F0] hover:bg-[#E0EFE5] text-[#0F3D2E] text-xs font-medium transition-colors disabled:opacity-50"
                       >
                         {resendingId === lic.id ? (
                           <Loader2 className="w-3.5 h-3.5 animate-spin" />
                         ) : (
                           <Mail className="w-3.5 h-3.5" />
                         )}
-                        Maili Tekrar Gönder
+                        {lang === "tr" ? "E-posta Gönder" : "Send Email"}
                       </button>
 
                       {lic.status === "active" && (
                         <button
                           type="button"
                           onClick={() => handleRevoke(lic.id)}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-medium transition-colors"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-semibold transition-colors"
                         >
                           <Ban className="w-3.5 h-3.5" />
-                          Tek Tıkla İptal (Revoke)
+                          {lang === "tr" ? "Erişimi Kapat" : "Revoke"}
                         </button>
                       )}
                     </div>
@@ -485,33 +575,39 @@ export default function LicensesPage() {
 
                   {/* Bound Devices */}
                   {lic.activations.length > 0 && (
-                    <div className="pt-3 border-t border-slate-800/80 space-y-2">
-                      <p className="text-xs font-medium text-slate-400">
-                        Aktif Cihazlar:
+                    <div className="pt-3 border-t border-[#EDF3EE] space-y-2">
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#61786C]">
+                        {lang === "tr" ? "Bağlı Cihazlar" : "Connected Devices"}
                       </p>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                         {lic.activations.map((act) => (
                           <div
                             key={act.id}
-                            className="flex items-center justify-between p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-xs"
+                            className="flex items-center justify-between p-3 rounded-xl bg-[#FAFDFB] border border-[#E6EEE8] text-xs"
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
-                              <Laptop className="w-4 h-4 text-sky-400 shrink-0" />
+                              <Laptop className="w-4 h-4 text-[#1E7A56] shrink-0" />
                               <div className="min-w-0">
-                                <p className="font-mono text-slate-200 truncate">
-                                  {act.hwid_fingerprint}
+                                <p className="font-medium text-[#132A20] truncate">
+                                  {act.device_label ||
+                                    (lang === "tr"
+                                      ? "Kayıtlı Cihaz"
+                                      : "Bound Device")}
                                 </p>
-                                <p className="text-slate-500">
-                                  {act.device_label || "Bilinmeyen Cihaz"} • IP:{" "}
-                                  {act.ip_address}
+                                <p className="text-[11px] text-[#61786C] font-mono truncate">
+                                  IP: {act.ip_address} · {act.hwid_fingerprint}
                                 </p>
                               </div>
                             </div>
                             <button
                               type="button"
                               onClick={() => handleRemoveDevice(lic.id, act.id)}
-                              className="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
-                              title="Cihaz Slotunu Serbest Bırak"
+                              className="p-1.5 rounded-lg text-[#7A9185] hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                              title={
+                                lang === "tr"
+                                  ? "Cihaz Hakkını Serbest Bırak"
+                                  : "Free Device Slot"
+                              }
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>

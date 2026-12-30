@@ -2,7 +2,36 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --bg-editorial: #fafbf9;
+  --surface-sage: #f4f7f5;
+  --ink-forest: #0f3d2e;
+  --ink-body: #132a20;
+  --border-sage: #dfe8e1;
+}
+
 body {
-  background-color: #090d16;
-  color: #f1f5f9;
+  background-color: var(--bg-editorial);
+  color: var(--ink-body);
+}
+
+@keyframes scanBeam {
+  0%, 100% {
+    top: 12%;
+    opacity: 0.85;
+  }
+  50% {
+    top: 86%;
+    opacity: 1;
+  }
+}
+
+.animate-scan-beam {
+  animation: scanBeam 4.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-scan-beam {
+    animation: none !important;
+  }
 }

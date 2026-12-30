@@ -3,6 +3,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_user
+from app.core.config import settings
 from app.core.database import get_db
 from app.core.security import (
     create_access_token,
@@ -17,6 +18,7 @@ from app.schemas.auth import (
     UserRegisterRequest,
     UserResponse,
 )
+from app.services.demo_seed import ensure_demo_seller_and_data
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -76,6 +78,28 @@ async def login(
             detail="Account is disabled.",
         )
 
+    token = create_access_token(subject=user.id)
+    return TokenResponse(access_token=token)
+
+
+@router.post(
+    "/demo-login",
+    response_model=TokenResponse,
+    summary="One-click live demo seller login",
+    description=(
+        "Provision (if needed) a pre-populated demo seller workspace with sample "
+        "PDF products, licenses, devices, and download logs, and return a valid JWT."
+    ),
+)
+async def demo_login(
+    db: AsyncSession = Depends(get_db),
+) -> TokenResponse:
+    if not settings.DEMO_ENABLED:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Demo login is disabled on this server.",
+        )
+    user = await ensure_demo_seller_and_data(db)
     token = create_access_token(subject=user.id)
     return TokenResponse(access_token=token)
 

@@ -16,6 +16,7 @@ from app.schemas.product import (
     ProductResponse,
     ProductUpdateRequest,
 )
+from app.services.storage_service import delete_product_pdf, save_product_pdf
 
 router = APIRouter(prefix="/products", tags=["Products"])
 
@@ -147,7 +148,7 @@ async def delete_product(
     await db.delete(product)
     await db.commit()
     if file_path:
-        Path(file_path).unlink(missing_ok=True)
+        await delete_product_pdf(file_path)
 
 
 @router.post(
@@ -202,12 +203,9 @@ async def upload_product_pdf(
             detail="Invalid PDF signature (%PDF- header missing).",
         )
 
-    storage_dir = Path(settings.STORAGE_DIR)
-    storage_dir.mkdir(parents=True, exist_ok=True)
-    dest_path = storage_dir / f"{product.id}.pdf"
-    dest_path.write_bytes(content)
+    stored_locator = await save_product_pdf(product.id, content)
 
-    product.file_path = str(dest_path)
+    product.file_path = stored_locator
     product.original_filename = Path(filename).name
     product.file_size_bytes = len(content)
     await db.commit()

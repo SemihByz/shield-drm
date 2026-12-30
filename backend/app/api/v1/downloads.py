@@ -35,6 +35,7 @@ from app.services.pdf_watermark import (
     apply_dynamic_watermark,
     inspect_pdf_forensics,
 )
+from app.services.storage_service import read_product_pdf_bytes
 
 router = APIRouter(tags=["Downloads & Forensics"])
 
@@ -84,7 +85,8 @@ async def download_watermarked_pdf(
     assert_license_usable(license_obj)
 
     product = license_obj.product
-    if not product.file_path or not Path(product.file_path).is_file():
+    source_bytes = await read_product_pdf_bytes(product.file_path)
+    if not source_bytes:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Product PDF file has not been uploaded yet.",
@@ -95,7 +97,7 @@ async def download_watermarked_pdf(
 
     pdf_stream, forensic_hash = await asyncio.to_thread(
         apply_dynamic_watermark,
-        source_path=product.file_path,
+        source_bytes=source_bytes,
         customer_name=license_obj.customer_name,
         customer_email=license_obj.customer_email,
         license_key=license_obj.license_key,

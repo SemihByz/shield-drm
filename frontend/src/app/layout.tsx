@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import { I18nProvider } from "@/lib/i18n";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "ShieldDRM | Dinamik Lisanslama & Sızıntı Önleme Platformu",
+  title: "ShieldDRM | Dijital Ürün Koruma & Sızıntı Tespit Platformu",
   description:
-    "Dijital ürünler için kriptografik lisanslama, cihaz limiti kontrolü ve dinamik PDF filigranlama platformu.",
+    "PDF ve dijital ürünleriniz için kişiye özel görünmez filigran, cihaz limiti kontrolü ve anında sızıntı kaynağı tespiti.",
 };
 
 export default function RootLayout({
@@ -16,9 +17,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="tr" className="dark">
-      <body className={`${inter.className} min-h-screen antialiased`}>
-        {children}
+    <html lang="tr">
+      <body className={`${inter.className} min-h-screen antialiased bg-[#FAFBF9] text-[#132A20]`}>
+        <I18nProvider>{children}</I18nProvider>
       </body>
     </html>
   );

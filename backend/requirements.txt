@@ -6,6 +6,7 @@ python-multipart>=0.0.12
 # Database (Async SQLAlchemy + SQLite; PostgreSQL ready with asyncpg)
 sqlalchemy[asyncio]>=2.0.35
 aiosqlite>=0.20.0
+asyncpg>=0.30.0
 
 # Validation & Settings
 pydantic[email]>=2.9.0

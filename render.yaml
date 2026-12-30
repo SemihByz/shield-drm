@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: shield-drm-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: frankfurt
+    healthCheckPath: /health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: STORAGE_BACKEND
+        value: supabase
+      - key: SUPABASE_STORAGE_BUCKET
+        value: originals
+      - key: TRUST_PROXY_HEADERS
+        value: "true"
+      - key: DEMO_ENABLED
+        value: "true"
+      - key: FRONTEND_URL
+        value: https://semihbyz.github.io/shield-drm
+      - key: CORS_ORIGINS
+        value: '["https://semihbyz.github.io","http://localhost:3000","http://127.0.0.1:3000"]'
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: LICENSE_HMAC_SECRET
+        generateValue: true
+      - key: RESEND_API_KEY
+        sync: false

@@ -1,4 +1,5 @@
 from collections.abc import AsyncGenerator
+from typing import Any, Dict
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import (
@@ -10,15 +11,25 @@ from sqlalchemy.orm import DeclarativeBase
 
 from app.core.config import settings
 
-connect_args = {}
+connect_args: Dict[str, Any] = {}
+engine_kwargs: Dict[str, Any] = {
+    "echo": settings.DEBUG,
+    "future": True,
+    "pool_pre_ping": True,
+}
+
 if settings.DATABASE_URL.startswith("sqlite"):
     connect_args = {"check_same_thread": False}
+elif "asyncpg" in settings.DATABASE_URL:
+    # Disable prepared statement cache for Supabase PgBouncer transaction pooler compatibility
+    connect_args = {"statement_cache_size": 0}
+    engine_kwargs["pool_size"] = 5
+    engine_kwargs["max_overflow"] = 10
 
 engine = create_async_engine(
     settings.DATABASE_URL,
-    echo=settings.DEBUG,
-    future=True,
     connect_args=connect_args,
+    **engine_kwargs,
 )
 
 AsyncSessionLocal = async_sessionmaker(
@@ -49,13 +60,11 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
 
 async def init_db() -> None:
     """Create database tables on startup and apply lightweight column migrations."""
-    # Import models so Base.metadata registers all tables
     import app.models  # noqa: F401
 
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
 
-        # Lightweight migration for existing SQLite databases when new columns are added
         if conn.dialect.name == "sqlite":
             result = await conn.execute(text("PRAGMA table_info(licenses)"))
             existing_cols = {row[1] for row in result.fetchall()}
@@ -67,5 +76,7 @@ async def init_db() -> None:
                 )
             if "email_error" not in existing_cols:
                 await conn.execute(
-                    text("ALTER TABLE licenses ADD COLUMN email_error TEXT")
+                    text(
+                        "ALTER TABLE licenses ADD COLUMN email_error TEXT"
+                    )
                 )

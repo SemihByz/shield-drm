@@ -95,7 +95,7 @@ async def test_delivery_portal_and_email_status(
     lic_data = lic_res.json()
     assert lic_data["email_status"] == "skipped"
     assert lic_data["delivery_url"] is not None
-    token = lic_data["delivery_url"].split("/download/")[-1]
+    token = lic_data["delivery_url"].split("token=")[-1]
 
     # 4. Fetch delivery portal info
     info_res = await client.get(f"/api/v1/delivery/{token}/info")

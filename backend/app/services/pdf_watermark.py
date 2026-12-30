@@ -339,13 +339,14 @@ def _extract_visible_license_fallback(doc: pymupdf.Document) -> Optional[str]:
 
 
 def apply_dynamic_watermark(
-    source_path: str,
-    customer_name: str,
-    customer_email: str,
-    license_key: str,
-    product_id: str,
-    ip_address: str,
+    source_path: Optional[str] = None,
+    customer_name: str = "",
+    customer_email: str = "",
+    license_key: str = "",
+    product_id: str = "",
+    ip_address: str = "",
     license_id: Optional[str] = None,
+    source_bytes: Optional[bytes] = None,
 ) -> Tuple[io.BytesIO, str]:
     """
     Create an in-memory copy of the original PDF without modifying the source file.
@@ -385,7 +386,12 @@ def apply_dynamic_watermark(
     line2_text = f"License: {license_key} | {timestamp_str}"
     needs_unicode_font = not line1_text.isascii()
 
-    doc = pymupdf.open(source_path)
+    if source_bytes is not None:
+        doc = pymupdf.open(stream=source_bytes, filetype="pdf")
+    elif source_path:
+        doc = pymupdf.open(source_path)
+    else:
+        raise ValueError("Either source_path or source_bytes must be provided.")
     try:
         for page_index, page in enumerate(doc):
             rect = page.rect

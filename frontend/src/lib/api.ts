@@ -9,8 +9,12 @@ import type {
   User,
 } from "@/types";
 
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
+
 export const API_BASE =
   process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/api/v1";
+
+export const API_ROOT = API_BASE.replace(/\/api\/v1\/?$/, "");
 
 const TOKEN_STORAGE_KEY = "shielddrm_token";
 
@@ -82,10 +86,10 @@ async function request<T>(
       authRequired &&
       res.status === 401 &&
       typeof window !== "undefined" &&
-      !window.location.pathname.startsWith("/login")
+      !window.location.pathname.includes("/login")
     ) {
       clearToken();
-      window.location.replace("/login");
+      window.location.replace(`${BASE_PATH}/login/`);
     }
     const detail =
       typeof data.detail === "string"
@@ -112,6 +116,22 @@ export const api = {
       { method: "POST", body: JSON.stringify(payload) },
       false
     ),
+
+  demoLogin: () =>
+    request<{ access_token: string; token_type: string }>(
+      "/auth/demo-login",
+      { method: "POST" },
+      false
+    ),
+
+  healthCheck: async (): Promise<boolean> => {
+    try {
+      const res = await fetch(`${API_ROOT}/health`, { method: "GET" });
+      return res.ok;
+    } catch {
+      return false;
+    }
+  },
 
   getMe: () => request<User>("/auth/me"),
 

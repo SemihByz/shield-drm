@@ -54,10 +54,20 @@ async def unhandled_exception_handler(_: Request, exc: Exception) -> JSONRespons
 app.include_router(api_router, prefix="/api/v1")
 
 
+@app.get("/health", tags=["Health"])
+async def health() -> dict[str, str]:
+    return {
+        "status": "ok",
+        "version": settings.APP_VERSION,
+        "storage": settings.STORAGE_BACKEND,
+    }
+
+
 @app.get("/", include_in_schema=False)
 async def root() -> dict[str, str]:
     return {
         "service": settings.APP_NAME,
         "version": settings.APP_VERSION,
         "docs": "/docs",
+        "health": "/health",
     }

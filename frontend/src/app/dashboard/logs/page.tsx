@@ -3,16 +3,20 @@
 import { useEffect, useState } from "react";
 import {
   Ban,
+  ChevronDown,
   FileSearch,
+  Fingerprint,
   Loader2,
   ShieldAlert,
   ShieldCheck,
   Upload,
 } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
+import { useI18n } from "@/lib/i18n";
 import type { DownloadLog, ForensicInspectResponse, Product } from "@/types";
 
 export default function LogsAndInspectorPage() {
+  const { lang } = useI18n();
   const [products, setProducts] = useState<Product[]>([]);
   const [filterProductId, setFilterProductId] = useState("");
   const [logs, setLogs] = useState<DownloadLog[]>([]);
@@ -24,6 +28,7 @@ export default function LogsAndInspectorPage() {
   const [inspectError, setInspectError] = useState<string | null>(null);
   const [revoking, setRevoking] = useState(false);
   const [revokeNotice, setRevokeNotice] = useState<string | null>(null);
+  const [showTechDetails, setShowTechDetails] = useState(false);
 
   useEffect(() => {
     api.listProducts().then(setProducts).catch(() => {});
@@ -48,7 +53,11 @@ export default function LogsAndInspectorPage() {
       setInspectResult(res);
     } catch (err) {
       setInspectError(
-        err instanceof ApiError ? err.detail : "PDF analiz edilemedi."
+        err instanceof ApiError
+          ? err.detail
+          : lang === "tr"
+          ? "PDF analiz edilemedi."
+          : "Could not inspect PDF."
       );
     } finally {
       setInspecting(false);
@@ -56,13 +65,11 @@ export default function LogsAndInspectorPage() {
   }
 
   async function handleRevokeFromInspector(licenseId: string) {
-    if (
-      !confirm(
-        "Tespit edilen bu lisansı anında iptal (Revoke) etmek istiyor musunuz?"
-      )
-    ) {
-      return;
-    }
+    const msg =
+      lang === "tr"
+        ? "Tespit edilen bu müşterinin erişimini hemen kapatmak istiyor musunuz?"
+        : "Immediately revoke this detected customer's access?";
+    if (!confirm(msg)) return;
     setRevoking(true);
     setInspectError(null);
     setRevokeNotice(null);
@@ -76,10 +83,18 @@ export default function LogsAndInspectorPage() {
             }
           : prev
       );
-      setRevokeNotice("Lisans başarıyla iptal edildi (REVOKED).");
+      setRevokeNotice(
+        lang === "tr"
+          ? "Müşterinin erişimi başarıyla kapatıldı."
+          : "Customer access has been revoked."
+      );
     } catch (err) {
       setInspectError(
-        err instanceof ApiError ? err.detail : "Lisans iptal edilemedi."
+        err instanceof ApiError
+          ? err.detail
+          : lang === "tr"
+          ? "Erişim kapatılamadı."
+          : "Could not revoke access."
       );
     } finally {
       setRevoking(false);
@@ -94,247 +109,284 @@ export default function LogsAndInspectorPage() {
     matchedLicenseStatus !== "revoked";
 
   return (
-    <div className="max-w-6xl mx-auto space-y-8">
+    <div className="max-w-5xl mx-auto space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-white">
-          İndirme Kayıtları & Sızıntı Analizi (Leak Inspector)
+        <h1 className="text-2xl font-semibold text-[#0F3D2E] tracking-tight">
+          {lang === "tr"
+            ? "Sızıntı Kontrolü & İndirme Kayıtları"
+            : "Leak Inspector & Download History"}
         </h1>
-        <p className="text-sm text-slate-400 mt-1">
-          İndirilen her PDF&apos;in adli bilişim kaydını izleyin ve şüpheli bir
-          PDF&apos;i yükleyerek şifreli metadata veya görünmez steganografi
-          üzerinden kaynağı tespit edip tek tıkla iptal edin.
+        <p className="text-sm text-[#546F62] mt-1">
+          {lang === "tr"
+            ? "İnternette veya Telegram/forumlarda bulduğunuz şüpheli bir PDF'i aşağıya yükleyin; kimin indirdiğini saniyeler içinde tespit edip erişimini kapatın."
+            : "Upload any suspected leaked PDF below to identify which buyer downloaded it and revoke access immediately."}
         </p>
       </div>
 
-      {/* Leak Inspector */}
-      <div className="p-6 rounded-2xl bg-[#0f1629] border border-slate-800 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h2 className="font-semibold text-white flex items-center gap-2">
-              <FileSearch className="w-5 h-5 text-amber-400" />
-              Sızdırılan PDF Analiz Aracı (Invisible Forensic Decoder)
+      {/* Leak Inspector Card */}
+      <div className="p-6 rounded-2xl bg-white border border-[#E2ECE5] space-y-5 shadow-sm">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="space-y-1.5">
+            <h2 className="font-semibold text-[#0F3D2E] flex items-center gap-2 text-base">
+              <FileSearch className="w-5 h-5 text-[#1E7A56]" />
+              {lang === "tr"
+                ? "Sızdırılan PDF Kaynak Tespit Aracı"
+                : "Leaked PDF Source Finder"}
             </h2>
-            <p className="text-xs text-slate-400 mt-1">
-              Görünür filigran kesilmiş ve PDF metadata&apos;sı sıfırlanmış
-              olsa bile Katman 1 (Fernet Metadata), Katman 2 (Çok Kanallı
-              Steganografi) veya görünür filigran fallback üzerinden kaynağı
-              tespit eder.
-            </p>
+            <div className="flex flex-wrap gap-2 text-[11px] text-[#3B594B]">
+              <span className="px-2.5 py-0.5 rounded-full bg-[#EEF6F0]">
+                ✓ {lang === "tr" ? "Görünür yazı kesilse bile bulur" : "Works even if footer cropped"}
+              </span>
+              <span className="px-2.5 py-0.5 rounded-full bg-[#EEF6F0]">
+                ✓ {lang === "tr" ? "PDF üst verisi silinse bile bulur" : "Works even if metadata wiped"}
+              </span>
+              <span className="px-2.5 py-0.5 rounded-full bg-[#EEF6F0]">
+                ✓ {lang === "tr" ? "Tek tıkla erişim iptali" : "One-click revocation"}
+              </span>
+            </div>
           </div>
-
-          <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm transition-colors">
-            {inspecting ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <Upload className="w-4 h-4" />
-            )}
-            Şüpheli PDF Yükle & Çöz
-            <input
-              type="file"
-              accept="application/pdf,.pdf"
-              className="hidden"
-              onChange={(e) => handleInspectFile(e.target.files?.[0])}
-            />
-          </label>
         </div>
 
+        {/* Upload Dropzone */}
+        <label className="block cursor-pointer rounded-2xl border-2 border-dashed border-[#C7DACA] bg-[#F8FBF9] hover:bg-[#F0F7F2] p-8 text-center transition-colors">
+          {inspecting ? (
+            <Loader2 className="w-8 h-8 animate-spin text-[#0F3D2E] mx-auto mb-2.5" />
+          ) : (
+            <Upload className="w-8 h-8 text-[#0F3D2E] mx-auto mb-2.5" />
+          )}
+          <p className="text-sm font-semibold text-[#0F3D2E]">
+            {inspecting
+              ? lang === "tr"
+                ? "PDF üzerindeki görünmez izler taranıyor..."
+                : "Scanning hidden traces inside PDF..."
+              : lang === "tr"
+              ? "Şüpheli PDF dosyasını seçin veya buraya bırakın"
+              : "Click to select or drop a suspected PDF file"}
+          </p>
+          <p className="text-xs text-[#61786C] mt-1">
+            {lang === "tr"
+              ? "Yalnızca kendi hesabınıza ait korumalı ürünlerin alıcı bilgisi çözümlenir."
+              : "Only buyers belonging to your own products are decoded."}
+          </p>
+          <input
+            type="file"
+            accept="application/pdf,.pdf"
+            className="hidden"
+            onChange={(e) => handleInspectFile(e.target.files?.[0])}
+          />
+        </label>
+
         {inspectError && (
-          <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">
+          <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs">
             {inspectError}
           </div>
         )}
 
         {revokeNotice && (
-          <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs">
+          <div className="p-3 rounded-xl bg-[#EBF7EF] border border-[#BFE2CB] text-[#0F3D2E] text-xs">
             {revokeNotice}
           </div>
         )}
 
+        {/* Inspection Result */}
         {inspectResult && (
           <div
-            className={`p-4 rounded-xl border ${
+            className={`p-5 rounded-2xl border space-y-4 ${
               inspectResult.detected
-                ? "bg-emerald-500/10 border-emerald-500/30"
-                : "bg-slate-900 border-slate-700"
+                ? "bg-[#F3FAF5] border-[#B9DBC4]"
+                : "bg-[#FAFBF9] border-[#DCE5DE]"
             }`}
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 font-medium text-sm mb-2">
-              <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
                 {inspectResult.detected ? (
-                  <>
-                    <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                    <span className="text-emerald-300">
-                      Adli Bilişim İzi Tespit Edildi!
-                    </span>
-                  </>
+                  <div className="w-9 h-9 rounded-xl bg-[#0F3D2E] text-white flex items-center justify-center">
+                    <ShieldCheck className="w-5 h-5" />
+                  </div>
                 ) : (
-                  <>
-                    <ShieldAlert className="w-4 h-4 text-amber-400" />
-                    <span className="text-amber-300">{inspectResult.message}</span>
-                  </>
+                  <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center">
+                    <ShieldAlert className="w-5 h-5" />
+                  </div>
                 )}
+                <div>
+                  <p className="text-sm font-semibold text-[#0F3D2E]">
+                    {inspectResult.detected
+                      ? lang === "tr"
+                        ? "Kaynak Başarıyla Tespit Edildi!"
+                        : "Leak Source Identified!"
+                      : lang === "tr"
+                      ? "Koruma İzi Bulunamadı"
+                      : "No Protection Trace Found"}
+                  </p>
+                  <p className="text-xs text-[#546F62]">
+                    {inspectResult.detected && inspectResult.metadata_stripped
+                      ? lang === "tr"
+                        ? "Dosya üst verileri silinmiş, ancak sayfa içi görünmez katmandan alıcı kurtarıldı."
+                        : "Metadata was stripped, but buyer was recovered from invisible page layer."
+                      : inspectResult.message}
+                  </p>
+                </div>
               </div>
 
-              {inspectResult.detected && (
-                <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                  <span
-                    className={`px-2.5 py-0.5 rounded-full border ${
-                      inspectResult.layer1_metadata_present
-                        ? "bg-emerald-500/15 border-emerald-500/30 text-emerald-300"
-                        : "bg-rose-500/15 border-rose-500/30 text-rose-300"
-                    }`}
-                  >
-                    Katman 1 (Metadata):{" "}
-                    {inspectResult.layer1_metadata_present
-                      ? "Mevcut"
-                      : "Silinmiş / Sıfırlanmış"}
-                  </span>
-                  <span
-                    className={`px-2.5 py-0.5 rounded-full border ${
-                      inspectResult.layer2_steganography_present
-                        ? "bg-sky-500/15 border-sky-500/30 text-sky-300"
-                        : "bg-slate-800 border-slate-700 text-slate-400"
-                    }`}
-                  >
-                    Katman 2 (Steganografi):{" "}
-                    {inspectResult.layer2_steganography_present
-                      ? "Tespit Edildi"
-                      : "Bulunamadı"}
-                  </span>
-                  {inspectResult.detection_method ===
-                    "visible_watermark_fallback" && (
-                    <span className="px-2.5 py-0.5 rounded-full border bg-amber-500/15 border-amber-500/30 text-amber-300">
-                      Görünür Filigran Fallback
-                    </span>
+              {canRevoke && matchedLicenseId && (
+                <button
+                  type="button"
+                  disabled={revoking}
+                  onClick={() => handleRevokeFromInspector(matchedLicenseId)}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-colors disabled:opacity-50"
+                >
+                  {revoking ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Ban className="w-3.5 h-3.5" />
                   )}
-                  {matchedLicenseStatus && (
-                    <span
-                      className={`px-2.5 py-0.5 rounded-full border font-semibold ${
-                        matchedLicenseStatus === "active"
-                          ? "bg-emerald-500/15 border-emerald-500/30 text-emerald-300"
-                          : "bg-rose-500/15 border-rose-500/30 text-rose-300"
-                      }`}
-                    >
-                      Lisans: {matchedLicenseStatus.toUpperCase()}
-                    </span>
-                  )}
-                </div>
+                  {lang === "tr"
+                    ? "Bu Erişimi Hemen Kapat"
+                    : "Revoke This Access"}
+                </button>
               )}
             </div>
 
-            {inspectResult.metadata_stripped && (
-              <div className="mb-3 p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs">
-                {inspectResult.detection_method === "visible_watermark_fallback"
-                  ? "Uyarı: Metadata ve görünmez katmanlar temizlenmiş, ancak görünür filigran üzerinden lisans kodu kurtarıldı!"
-                  : "Uyarı: Sızdıran kişi PDF metadata'sını temizlemiş, ancak sayfa içi görünmez karakter katmanı (Katman 2 Steganografi) üzerinden lisans ID'si kurtarıldı!"}
-              </div>
-            )}
-
-            {inspectResult.detected && !inspectResult.payload && (
-              <div className="mb-3 p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 text-xs">
-                {inspectResult.message}
-              </div>
-            )}
-
-            {inspectResult.payload ? (
-              <div className="space-y-3 mt-3">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
-                  <div className="p-2.5 rounded-lg bg-slate-950/60">
-                    <span className="text-slate-500 block">Alıcı Adı</span>
-                    <strong className="text-white">
-                      {inspectResult.payload.customer_name || "—"}
-                    </strong>
-                  </div>
-                  <div className="p-2.5 rounded-lg bg-slate-950/60">
-                    <span className="text-slate-500 block">E-posta</span>
-                    <strong className="text-white">
-                      {inspectResult.payload.customer_email || "—"}
-                    </strong>
-                  </div>
-                  <div className="p-2.5 rounded-lg bg-slate-950/60">
-                    <span className="text-slate-500 block">Lisans Kodu</span>
-                    <strong className="font-mono text-emerald-400">
-                      {inspectResult.payload.license_key || "—"}
-                    </strong>
-                  </div>
-                  {inspectResult.payload.product_name && (
-                    <div className="p-2.5 rounded-lg bg-slate-950/60">
-                      <span className="text-slate-500 block">Ürün</span>
-                      <strong className="text-slate-200">
-                        {inspectResult.payload.product_name}
-                      </strong>
-                    </div>
-                  )}
-                  {matchedLicenseId && (
-                    <div className="p-2.5 rounded-lg bg-slate-950/60">
-                      <span className="text-slate-500 block">
-                        Lisans ID (Stego)
-                      </span>
-                      <strong className="font-mono text-sky-300 break-all">
-                        {matchedLicenseId}
-                      </strong>
-                    </div>
-                  )}
-                  <div className="p-2.5 rounded-lg bg-slate-950/60">
-                    <span className="text-slate-500 block">İndirme IP</span>
-                    <strong className="font-mono text-sky-300">
-                      {inspectResult.payload.ip_address || "—"}
-                    </strong>
-                  </div>
-                  <div className="p-2.5 rounded-lg bg-slate-950/60">
-                    <span className="text-slate-500 block">İndirme Zamanı</span>
-                    <strong className="text-slate-200">
-                      {inspectResult.payload.downloaded_at || "—"}
-                    </strong>
-                  </div>
+            {inspectResult.payload && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+                <div className="p-3 rounded-xl bg-white border border-[#DCE8E0]">
+                  <span className="text-[#61786C] block">
+                    {lang === "tr" ? "Alıcı Adı" : "Buyer Name"}
+                  </span>
+                  <strong className="text-sm text-[#0F3D2E]">
+                    {inspectResult.payload.customer_name || "—"}
+                  </strong>
                 </div>
+                <div className="p-3 rounded-xl bg-white border border-[#DCE8E0]">
+                  <span className="text-[#61786C] block">
+                    {lang === "tr" ? "E-posta" : "Email"}
+                  </span>
+                  <strong className="text-sm text-[#132A20]">
+                    {inspectResult.payload.customer_email || "—"}
+                  </strong>
+                </div>
+                <div className="p-3 rounded-xl bg-white border border-[#DCE8E0]">
+                  <span className="text-[#61786C] block">
+                    {lang === "tr" ? "Erişim Kodu" : "Access Code"}
+                  </span>
+                  <strong className="font-mono text-sm text-[#1E7A56]">
+                    {inspectResult.payload.license_key || "—"}
+                  </strong>
+                </div>
+                {inspectResult.payload.product_name && (
+                  <div className="p-3 rounded-xl bg-white border border-[#DCE8E0]">
+                    <span className="text-[#61786C] block">
+                      {lang === "tr" ? "Ürün" : "Product"}
+                    </span>
+                    <strong className="text-[#132A20]">
+                      {inspectResult.payload.product_name}
+                    </strong>
+                  </div>
+                )}
+                <div className="p-3 rounded-xl bg-white border border-[#DCE8E0]">
+                  <span className="text-[#61786C] block">
+                    {lang === "tr" ? "İndirme IP Adresi" : "Download IP"}
+                  </span>
+                  <strong className="font-mono text-[#132A20]">
+                    {inspectResult.payload.ip_address || "—"}
+                  </strong>
+                </div>
+                <div className="p-3 rounded-xl bg-white border border-[#DCE8E0]">
+                  <span className="text-[#61786C] block">
+                    {lang === "tr" ? "İndirme Tarihi" : "Downloaded At"}
+                  </span>
+                  <strong className="text-[#132A20]">
+                    {inspectResult.payload.downloaded_at
+                      ? new Date(inspectResult.payload.downloaded_at).toLocaleString(
+                          lang === "tr" ? "tr-TR" : "en-US"
+                        )
+                      : "—"}
+                  </strong>
+                </div>
+              </div>
+            )}
 
-                {canRevoke && matchedLicenseId && (
-                  <div className="pt-1 flex justify-end">
-                    <button
-                      type="button"
-                      disabled={revoking}
-                      onClick={() => handleRevokeFromInspector(matchedLicenseId)}
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 text-xs font-semibold transition-colors disabled:opacity-50"
+            {/* Collapsible Technical Verification Details */}
+            {inspectResult.detected && (
+              <div className="pt-1">
+                <button
+                  type="button"
+                  onClick={() => setShowTechDetails((v) => !v)}
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#466355] hover:text-[#0F3D2E]"
+                >
+                  <Fingerprint className="w-3.5 h-3.5" />
+                  {lang === "tr"
+                    ? "Teknik doğrulama katmanlarını göster"
+                    : "Show technical verification layers"}
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform ${
+                      showTechDetails ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+
+                {showTechDetails && (
+                  <div className="mt-2.5 p-3.5 rounded-xl bg-white border border-[#DCE8E0] flex flex-wrap gap-2 text-[11px]">
+                    <span
+                      className={`px-2.5 py-1 rounded-full ${
+                        inspectResult.layer1_metadata_present
+                          ? "bg-[#E6F5EC] text-[#0F3D2E]"
+                          : "bg-rose-50 text-rose-700"
+                      }`}
                     >
-                      {revoking ? (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      ) : (
-                        <Ban className="w-3.5 h-3.5" />
-                      )}
-                      Bu Lisansı İptal Et (Revoke)
-                    </button>
+                      Katman 1 (Şifreli Metadata):{" "}
+                      {inspectResult.layer1_metadata_present ? "Mevcut" : "Silinmiş"}
+                    </span>
+                    <span
+                      className={`px-2.5 py-1 rounded-full ${
+                        inspectResult.layer2_steganography_present
+                          ? "bg-[#E6F5EC] text-[#0F3D2E]"
+                          : "bg-slate-100 text-slate-600"
+                      }`}
+                    >
+                      Katman 2 (Sayfa İçi Gizli İz):{" "}
+                      {inspectResult.layer2_steganography_present
+                        ? "Doğrulandı"
+                        : "Yok"}
+                    </span>
+                    {matchedLicenseStatus && (
+                      <span className="px-2.5 py-1 rounded-full bg-[#F4F8F5] text-[#0F3D2E] font-semibold">
+                        Durum: {matchedLicenseStatus.toUpperCase()}
+                      </span>
+                    )}
                   </div>
                 )}
               </div>
-            ) : (
-              inspectResult.stego_license_id && (
-                <div className="mt-3 p-2.5 rounded-lg bg-slate-950/60 text-xs">
-                  <span className="text-slate-500 block">
-                    Kurtarılan Lisans ID (Steganografi)
-                  </span>
-                  <strong className="font-mono text-sky-300">
-                    {inspectResult.stego_license_id}
-                  </strong>
-                </div>
-              )
             )}
           </div>
         )}
       </div>
 
-      {/* Download Logs Table */}
-      <div className="p-6 rounded-2xl bg-[#0f1629] border border-slate-800 space-y-4">
+      {/* Download Audit History Table */}
+      <div className="p-6 rounded-2xl bg-white border border-[#E2ECE5] space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-semibold text-white">
-            İndirme Denetim Kayıtları ({logs.length})
-          </h2>
+          <div>
+            <h2 className="font-semibold text-[#0F3D2E]">
+              {lang === "tr"
+                ? "İndirme Denetim Geçmişi"
+                : "Download Audit History"}{" "}
+              ({logs.length})
+            </h2>
+            <p className="text-xs text-[#61786C]">
+              {lang === "tr"
+                ? "Her filigranlı PDF indirmesi tarih, IP ve benzersiz referans koduyla burada kaydedilir."
+                : "Every watermarked PDF download is logged with date, IP, and unique reference."}
+            </p>
+          </div>
+
           <select
             value={filterProductId}
             onChange={(e) => setFilterProductId(e.target.value)}
-            className="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-200 focus:outline-none focus:border-emerald-500"
+            className="px-3 py-1.5 rounded-xl bg-white border border-[#CEDCD2] text-xs text-[#132A20] focus:outline-none focus:border-[#0F3D2E]"
           >
-            <option value="">Tüm Ürünler</option>
+            <option value="">
+              {lang === "tr" ? "Tüm Ürünler" : "All Products"}
+            </option>
             {products.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
@@ -344,33 +396,49 @@ export default function LogsAndInspectorPage() {
         </div>
 
         {loading ? (
-          <p className="text-sm text-slate-400">Yükleniyor...</p>
+          <p className="text-sm text-[#5B7468]">
+            {lang === "tr" ? "Yükleniyor..." : "Loading..."}
+          </p>
         ) : logs.length === 0 ? (
-          <p className="text-sm text-slate-500">Henüz indirme kaydı yok.</p>
+          <p className="text-sm text-[#61786C]">
+            {lang === "tr"
+              ? "Henüz indirme kaydı oluşmadı."
+              : "No downloads recorded yet."}
+          </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-800 text-slate-400">
-                  <th className="py-2.5 pr-4">Tarih</th>
-                  <th className="py-2.5 pr-4">IP Adresi</th>
-                  <th className="py-2.5 pr-4">Forensic Hash</th>
-                  <th className="py-2.5">User-Agent</th>
+                <tr className="border-b border-[#E6EEE8] text-[#5B7468]">
+                  <th className="py-2.5 pr-4 font-semibold">
+                    {lang === "tr" ? "Tarih" : "Date"}
+                  </th>
+                  <th className="py-2.5 pr-4 font-semibold">
+                    {lang === "tr" ? "IP Adresi" : "IP Address"}
+                  </th>
+                  <th className="py-2.5 pr-4 font-semibold">
+                    {lang === "tr" ? "Kopya Referansı" : "Copy Reference"}
+                  </th>
+                  <th className="py-2.5 font-semibold">
+                    {lang === "tr" ? "Tarayıcı / Cihaz" : "Browser / Device"}
+                  </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/70">
+              <tbody className="divide-y divide-[#F0F5F1]">
                 {logs.map((log) => (
-                  <tr key={log.id} className="text-slate-300">
+                  <tr key={log.id} className="text-[#274035]">
                     <td className="py-3 pr-4 whitespace-nowrap">
-                      {new Date(log.downloaded_at).toLocaleString("tr-TR")}
+                      {new Date(log.downloaded_at).toLocaleString(
+                        lang === "tr" ? "tr-TR" : "en-US"
+                      )}
                     </td>
-                    <td className="py-3 pr-4 font-mono text-sky-300">
+                    <td className="py-3 pr-4 font-mono text-[#0F3D2E]">
                       {log.ip_address}
                     </td>
-                    <td className="py-3 pr-4 font-mono text-emerald-400">
-                      {log.forensic_hash.slice(0, 20)}...
+                    <td className="py-3 pr-4 font-mono text-[#1E7A56]">
+                      {log.forensic_hash.slice(0, 18)}...
                     </td>
-                    <td className="py-3 text-slate-500 truncate max-w-xs">
+                    <td className="py-3 text-[#61786C] truncate max-w-xs">
                       {log.user_agent || "—"}
                     </td>
                   </tr>
