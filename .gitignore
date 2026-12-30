@@ -1,0 +1,42 @@
+# Ortam değişkenleri ve gizli anahtarlar
+.env
+.env.local
+.env.*.local
+!.env.example
+!.env.local.example
+
+# Python / Backend
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Yerel veritabanı ve yüklenen dosyalar
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+backend/storage/originals/*
+
+# Node.js / Next.js Frontend
+node_modules/
+.next/
+out/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# Ekran kayıtları ve geçici medya
+video_screenshots/
+
+# IDE ve işletim sistemi dosyaları
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
