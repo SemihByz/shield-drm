@@ -316,7 +316,7 @@ export function VisualFeatureStrip({ lang }: { lang: Lang }) {
       <div className="rounded-2xl bg-white border border-[#DCE5DE] p-6 flex flex-col justify-between gap-5">
         <div className="rounded-xl bg-[#F4F8F5] border border-[#E2ECE5] p-4 space-y-2.5">
           <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-white border border-rose-200/80 text-xs">
-            <span className="flex items-center gap-2 text-slate-500 line-through">
+            <span className="flex items-center gap-2 text-slate-500 dark:text-slate-300 line-through">
               <FileWarning className="w-3.5 h-3.5 text-rose-500" />
               {lang === "tr" ? "PDF Üst Verisi" : "PDF Metadata"}
             </span>

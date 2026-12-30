@@ -56,12 +56,12 @@ html.dark .bg-\[\#F1F5F2\] {
   background-color: #14221c;
 }
 
-html.dark .bg-\[\#EEF6F0\],
-html.dark .bg-\[\#E6F5EC\],
-html.dark .bg-\[\#EBF7EF\],
-html.dark .bg-\[\#E0F2E9\],
-html.dark .bg-\[\#DFEFE5\],
-html.dark .bg-\[\#ECFDF5\] {
+html.dark .bg-\[\#EEF6F0\]:not(.pdf-paper *),
+html.dark .bg-\[\#E6F5EC\]:not(.pdf-paper *),
+html.dark .bg-\[\#EBF7EF\]:not(.pdf-paper *),
+html.dark .bg-\[\#E0F2E9\]:not(.pdf-paper *),
+html.dark .bg-\[\#DFEFE5\]:not(.pdf-paper *),
+html.dark .bg-\[\#ECFDF5\]:not(.pdf-paper *) {
   background-color: #183226;
 }
 
