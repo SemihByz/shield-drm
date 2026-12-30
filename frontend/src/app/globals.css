@@ -15,6 +15,222 @@ body {
   color: var(--ink-body);
 }
 
+/* ==========================================================================
+   Botanical Night Theme (Dark Mode) — Activated via html.dark
+   Default remains crisp Editorial White + Deep Forest Green.
+   ========================================================================== */
+html.dark {
+  color-scheme: dark;
+}
+
+html.dark body {
+  background-color: #0b120f;
+  color: #e6f2ec;
+}
+
+/* Primary Page & Card Surfaces */
+html.dark .bg-\[\#FAFBF9\],
+html.dark .bg-\[\#FAFBF9\]\/92 {
+  background-color: #0b120f;
+}
+
+html.dark .bg-white:not(.pdf-paper) {
+  background-color: #111c17;
+}
+
+/* Soft Sage / Subtle Tinted Surfaces */
+html.dark .bg-\[\#F4F7F5\],
+html.dark .bg-\[\#F4F8F5\],
+html.dark .bg-\[\#F5FAF7\],
+html.dark .bg-\[\#F6FAF7\],
+html.dark .bg-\[\#F8FBF9\],
+html.dark .bg-\[\#FAFDFB\],
+html.dark .bg-\[\#F5F9F6\],
+html.dark .bg-\[\#F3F7F4\],
+html.dark .bg-\[\#F3F8F4\],
+html.dark .bg-\[\#F3FAF5\],
+html.dark .bg-\[\#F2F8F4\],
+html.dark .bg-\[\#F2FAF5\],
+html.dark .bg-\[\#F1F6F3\],
+html.dark .bg-\[\#F1F5F2\] {
+  background-color: #14221c;
+}
+
+html.dark .bg-\[\#EEF6F0\],
+html.dark .bg-\[\#E6F5EC\],
+html.dark .bg-\[\#EBF7EF\],
+html.dark .bg-\[\#E0F2E9\],
+html.dark .bg-\[\#DFEFE5\],
+html.dark .bg-\[\#ECFDF5\] {
+  background-color: #183226;
+}
+
+/* Primary Forest Green Buttons & Badges stay rich emerald-forest with crisp light contrast */
+html.dark .bg-\[\#0F3D2E\] {
+  background-color: #14533c;
+}
+html.dark .hover\:bg-\[\#16523E\]:hover {
+  background-color: #1b6b4d;
+}
+html.dark .hover\:bg-\[\#F4F7F5\]:hover,
+html.dark .hover\:bg-\[\#F3F8F4\]:hover,
+html.dark .hover\:bg-\[\#FAFDFB\]:hover,
+html.dark .hover\:bg-\[\#F0F7F2\]:hover,
+html.dark .hover\:bg-\[\#EAF3ED\]:hover,
+html.dark .hover\:bg-\[\#EDF5F0\]:hover,
+html.dark .hover\:bg-\[\#E7F0EA\]:hover,
+html.dark .hover\:bg-\[\#E8F1EB\]:hover,
+html.dark .hover\:bg-\[\#DFEFE4\]:hover,
+html.dark .hover\:bg-\[\#E0EFE5\]:hover {
+  background-color: #1b2f26;
+}
+
+/* Semantic Status Surfaces in Dark Mode */
+html.dark .bg-rose-50 {
+  background-color: rgba(225, 29, 72, 0.14);
+}
+html.dark .hover\:bg-rose-50:hover,
+html.dark .hover\:bg-rose-100:hover {
+  background-color: rgba(225, 29, 72, 0.24);
+}
+html.dark .bg-amber-50 {
+  background-color: rgba(217, 119, 6, 0.14);
+}
+html.dark .bg-amber-100 {
+  background-color: rgba(217, 119, 6, 0.22);
+}
+
+/* Typography Hierarchy */
+html.dark .text-\[\#0F3D2E\]:not(.pdf-paper *),
+html.dark .text-\[\#132A20\]:not(.pdf-paper *),
+html.dark .text-\[\#14241C\]:not(.pdf-paper *) {
+  color: #edf7f1;
+}
+
+html.dark .text-\[\#2D7A5E\]:not(.pdf-paper *),
+html.dark .text-\[\#1E7A56\]:not(.pdf-paper *),
+html.dark .text-\[\#1D5B45\]:not(.pdf-paper *),
+html.dark .text-\[\#1F5A44\]:not(.pdf-paper *),
+html.dark .text-\[\#2D6A4F\]:not(.pdf-paper *),
+html.dark .text-\[\#1B4D3A\]:not(.pdf-paper *) {
+  color: #6ee7b7;
+}
+
+html.dark .text-\[\#2A473B\],
+html.dark .text-\[\#2F5243\],
+html.dark .text-\[\#274035\],
+html.dark .text-\[\#233D31\],
+html.dark .text-\[\#324D40\],
+html.dark .text-\[\#3B594B\],
+html.dark .text-\[\#3C574B\],
+html.dark .text-\[\#3D574B\],
+html.dark .text-\[\#425D51\],
+html.dark .text-\[\#435E52\],
+html.dark .text-\[\#455E53\],
+html.dark .text-\[\#466155\],
+html.dark .text-\[\#466355\],
+html.dark .text-\[\#476156\],
+html.dark .text-\[\#4B665A\],
+html.dark .text-\[\#4C685B\],
+html.dark .text-\[\#4E695D\] {
+  color: #b7cec1;
+}
+
+html.dark .text-\[\#516C60\],
+html.dark .text-\[\#526D60\],
+html.dark .text-\[\#546E62\],
+html.dark .text-\[\#546F62\],
+html.dark .text-\[\#577064\],
+html.dark .text-\[\#587266\],
+html.dark .text-\[\#597367\],
+html.dark .text-\[\#5B7468\],
+html.dark .text-\[\#5B7569\],
+html.dark .text-\[\#5E776B\],
+html.dark .text-\[\#607A6E\],
+html.dark .text-\[\#61786C\],
+html.dark .text-\[\#647D71\],
+html.dark .text-\[\#6A8276\],
+html.dark .text-\[\#6B8277\],
+html.dark .text-\[\#6D8579\],
+html.dark .text-\[\#7A9185\],
+html.dark .text-\[\#7A9488\] {
+  color: #8ca89a;
+}
+
+html.dark .text-rose-700 {
+  color: #fda4af;
+}
+html.dark .text-amber-800,
+html.dark .text-amber-700 {
+  color: #fcd34d;
+}
+html.dark .hover\:text-\[\#0F3D2E\]:hover {
+  color: #a7f3d0;
+}
+
+/* Borders & Dividers */
+html.dark .border-\[\#DFE8E1\],
+html.dark .border-\[\#E2EAE4\],
+html.dark .border-\[\#E2ECE5\],
+html.dark .border-\[\#E6EEE8\],
+html.dark .border-\[\#EBF0EC\],
+html.dark .border-\[\#EDF3EE\],
+html.dark .border-\[\#DCE5DE\],
+html.dark .border-\[\#DCE8E0\],
+html.dark .border-\[\#D4E1D8\],
+html.dark .border-\[\#CEDCD2\],
+html.dark .border-\[\#CFE2D5\],
+html.dark .border-\[\#CBE0D2\],
+html.dark .border-\[\#C6D6CB\],
+html.dark .border-\[\#C6DFCE\],
+html.dark .border-\[\#C6E4D2\],
+html.dark .border-\[\#C7DACA\],
+html.dark .border-\[\#BFE2CB\],
+html.dark .border-\[\#B9DBC4\],
+html.dark .border-\[\#BBDAC5\],
+html.dark .border-\[\#BDD5C5\] {
+  border-color: #21362c;
+}
+
+html.dark .border-\[\#0F3D2E\] {
+  border-color: #34d399;
+}
+
+html.dark .border-rose-200,
+html.dark .border-rose-200\/80 {
+  border-color: rgba(244, 63, 94, 0.35);
+}
+html.dark .border-amber-200 {
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+html.dark .divide-\[\#DFE8E1\] > :not([hidden]) ~ :not([hidden]),
+html.dark .divide-\[\#F0F5F1\] > :not([hidden]) ~ :not([hidden]) {
+  border-color: #1c2e25;
+}
+
+/* Inputs & Selects in Dark Mode */
+html.dark input,
+html.dark select,
+html.dark textarea {
+  background-color: #0e1813;
+  color: #edf7f1;
+  border-color: #243b30;
+}
+html.dark input::placeholder {
+  color: #6d897c;
+}
+html.dark input:focus,
+html.dark select:focus {
+  border-color: #34d399;
+}
+
+/* Keep miniature PDF pages crisp white paper in Dark Mode */
+.pdf-paper {
+  background-color: #ffffff !important;
+  color: #14241c !important;
+}
+
 @keyframes scanBeam {
   0%, 100% {
     top: 12%;

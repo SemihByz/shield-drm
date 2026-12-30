@@ -47,7 +47,7 @@ export function DocumentBranchingStage({ lang }: { lang: Lang }) {
     <div
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className="relative rounded-3xl bg-[#0F3D2E] text-white p-6 sm:p-8 lg:p-10 shadow-[0_28px_70px_-24px_rgba(15,61,46,0.45)] overflow-hidden border border-[#1E5643]"
+      className="relative rounded-3xl bg-[#0F3D2E] dark:bg-[#0E2E22] text-white p-6 sm:p-8 lg:p-10 shadow-[0_28px_70px_-24px_rgba(15,61,46,0.45)] overflow-hidden border border-[#1E5643] dark:border-[#235440]"
     >
       {/* Subtle architectural dot pattern */}
       <div
@@ -78,7 +78,7 @@ export function DocumentBranchingStage({ lang }: { lang: Lang }) {
       <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-2 items-center">
         {/* COL 1: ONE MASTER DOCUMENT */}
         <div className="lg:col-span-3 flex flex-col items-center">
-          <div className="w-44 sm:w-48 rounded-lg bg-white text-[#14241C] p-4 shadow-2xl border border-white/80">
+          <div className="pdf-paper w-44 sm:w-48 rounded-lg bg-white text-[#14241C] p-4 shadow-2xl border border-white/80">
             <div className="flex items-center justify-between mb-2">
               <span className="text-[7px] font-bold tracking-widest uppercase text-[#567063]">
                 SHIELDDRM
@@ -174,7 +174,7 @@ export function DocumentBranchingStage({ lang }: { lang: Lang }) {
               >
                 {/* Miniature Watermarked Page */}
                 <div
-                  className={`relative w-14 h-[62px] shrink-0 rounded bg-white p-1.5 shadow overflow-hidden border transition-all ${
+                  className={`pdf-paper relative w-14 h-[62px] shrink-0 rounded bg-white p-1.5 shadow overflow-hidden border transition-all ${
                     isActive
                       ? "border-[#F5B942] ring-2 ring-[#F5B942]/50"
                       : "border-white/40"
@@ -229,7 +229,7 @@ export function DocumentBranchingStage({ lang }: { lang: Lang }) {
 
         {/* COL 3: ZOOMED LEAKED PAGE + SOURCE REVEALED */}
         <div className="lg:col-span-4 flex flex-col items-center">
-          <div className="relative w-full max-w-[270px] rounded-xl bg-white text-[#14241C] p-5 shadow-2xl border-2 border-[#F5B942]/80 -rotate-1 hover:rotate-0 transition-transform duration-500 overflow-hidden">
+          <div className="pdf-paper relative w-full max-w-[270px] rounded-xl bg-white text-[#14241C] p-5 shadow-2xl border-2 border-[#F5B942]/80 -rotate-1 hover:rotate-0 transition-transform duration-500 overflow-hidden">
             {/* Sweeping forensic scan beam */}
             <div className="animate-scan-beam pointer-events-none absolute left-0 right-0 h-10 -translate-y-1/2 bg-gradient-to-b from-transparent via-emerald-400/20 to-transparent border-y border-emerald-500/40 z-20" />
 

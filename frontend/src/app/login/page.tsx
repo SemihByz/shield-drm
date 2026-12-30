@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { api, ApiError, setToken } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
+import { ThemeToggle } from "@/lib/theme";
 
 function LoginContent() {
   const router = useRouter();
@@ -93,14 +94,17 @@ function LoginContent() {
           <ArrowLeft className="w-4 h-4" />
           {lang === "tr" ? "Ana Sayfaya Dön" : "Back to Home"}
         </Link>
-        <button
-          type="button"
-          onClick={toggleLang}
-          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#D4E1D8] bg-white text-xs font-semibold text-[#0F3D2E]"
-        >
-          <Globe className="w-3.5 h-3.5 text-[#2D7A5E]" />
-          {lang.toUpperCase()}
-        </button>
+        <div className="flex items-center gap-2">
+          <ThemeToggle compact lang={lang} />
+          <button
+            type="button"
+            onClick={toggleLang}
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#D4E1D8] bg-white text-xs font-semibold text-[#0F3D2E]"
+          >
+            <Globe className="w-3.5 h-3.5 text-[#2D7A5E]" />
+            {lang.toUpperCase()}
+          </button>
+        </div>
       </header>
 
       <main className="flex-1 flex items-center justify-center p-6">

@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { api, clearToken, getToken } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
+import { ThemeToggle } from "@/lib/theme";
 import type { User } from "@/types";
 
 export default function DashboardLayout({
@@ -169,6 +170,8 @@ export default function DashboardLayout({
           {lang === "tr" ? "Geliştirici / API Araçları" : "Developer / API Tools"}
         </Link>
 
+        <ThemeToggle lang={lang} />
+
         <button
           type="button"
           onClick={toggleLang}
@@ -217,13 +220,16 @@ export default function DashboardLayout({
           <ShieldCheck className="w-5 h-5" />
           <span>ShieldDRM</span>
         </div>
-        <button
-          type="button"
-          onClick={() => setMobileOpen(true)}
-          className="p-2 rounded-lg text-[#0F3D2E] hover:bg-[#E7F0EA]"
-        >
-          <Menu className="w-5 h-5" />
-        </button>
+        <div className="flex items-center gap-2">
+          <ThemeToggle compact lang={lang} />
+          <button
+            type="button"
+            onClick={() => setMobileOpen(true)}
+            className="p-2 rounded-lg text-[#0F3D2E] hover:bg-[#E7F0EA]"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+        </div>
       </div>
 
       {/* Mobile Drawer */}

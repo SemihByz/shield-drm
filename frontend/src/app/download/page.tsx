@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
+import { ThemeToggle } from "@/lib/theme";
 import type { DeliveryInfo } from "@/types";
 
 function DeliveryPortalInner() {
@@ -113,10 +114,13 @@ function DeliveryPortalInner() {
                 : "ShieldDRM Secure Delivery"}
             </span>
           </div>
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1D5B45] bg-[#EEF6F0] border border-[#CFE2D5] px-3 py-1 rounded-full">
-            <Lock className="w-3 h-3" />
-            {lang === "tr" ? "Doğrulanmış Bağlantı" : "Verified Link"}
-          </span>
+          <div className="flex items-center gap-2">
+            <ThemeToggle compact lang={lang} />
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1D5B45] bg-[#EEF6F0] border border-[#CFE2D5] px-3 py-1 rounded-full">
+              <Lock className="w-3 h-3" />
+              {lang === "tr" ? "Doğrulanmış Bağlantı" : "Verified Link"}
+            </span>
+          </div>
         </div>
       </header>
 

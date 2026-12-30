@@ -18,6 +18,7 @@ import {
 } from "@/components/VisualDiagrams";
 import { api, setToken } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
+import { ThemeToggle } from "@/lib/theme";
 
 export default function HomePage() {
   const router = useRouter();
@@ -212,7 +213,8 @@ export default function HomePage() {
             </a>
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
+            <ThemeToggle compact lang={lang} />
             <button
               type="button"
               onClick={toggleLang}
